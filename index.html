@@ -5,134 +5,640 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ぴよぴよ | ものづくり</title>
   <style>
+    /* =========================================
+       色と文字の基本設定（ここを変えると全体の色が変わります）
+       ========================================= */
     :root {
-      --bg: #f7f2e8;
-      --card: #fffdf8;
-      --green: #7a9a6b;
-      --green-soft: #e3ead9;
-      --brown: #8a6a4f;
-      --text: #4a3f35;
-      --line: #e6dccb;
+      --paper: #f4f1ea;      /* 背景：紙のような生成り */
+      --ink: #2f2b28;        /* 文字：やわらかい墨色 */
+      --gray: #8c8680;       /* 補助の文字 */
+      --line: #dcd6cb;       /* 線 */
+      --yolk: #f2b632;       /* 差し色：たまごの黄色 */
+      --yolk-soft: #f9dc8a;  /* うすい黄色 */
+      --yolk-deep: #e8962a;  /* こい黄色 */
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Yu Gothic", "Meiryo", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.9;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      /* うっすら紙の質感 */
+      background-image:
+        radial-gradient(rgba(0,0,0,0.025) 1px, transparent 1px),
+        radial-gradient(rgba(0,0,0,0.02) 1px, transparent 1px);
+      background-size: 7px 7px, 11px 11px;
+      background-position: 0 0, 3px 5px;
+      line-height: 2;
+      letter-spacing: 0.08em;
+      overflow-x: hidden;
     }
-    .container { max-width: 760px; margin: 0 auto; padding: 0 20px; }
-    section { padding: 56px 0; }
-    h2 {
-      font-size: 1.4rem; color: var(--brown); text-align: center;
-      margin-bottom: 28px; letter-spacing: 0.1em;
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 28px;
     }
-    h2::after {
-      content: ""; display: block; width: 40px; height: 3px;
-      background: var(--green); border-radius: 3px; margin: 10px auto 0;
+
+    /* =========================================
+       ヘッダー（左上のロゴ）
+       ========================================= */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
     }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .logo svg { width: 46px; height: 20px; }
+    .nav a {
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      color: var(--ink);
+      text-decoration: none;
+      margin-left: 18px;
+    }
+    .nav a:hover { color: var(--yolk-deep); }
+
+    /* =========================================
+       トップ（ひよこ色のまるい形）
+       ========================================= */
     .hero {
-      text-align: center; padding: 80px 0 64px;
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 主役：卵からひよこが出てくる絵 */
+    .egg {
+      position: absolute;
+      width: min(54vw, 340px);
+      left: 10%;
+      top: 12%;
+      z-index: 1;
+    }
+    .egg svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+    /* ひよこ（＋頭の上のカラ）が、卵からひょこっと出てくる */
+    .chick-group {
+      animation: popUp 1.4s cubic-bezier(.34, 1.56, .64, 1) 0.8s both,
+                 bob 3.2s ease-in-out 2.4s infinite;
+    }
+    @keyframes popUp {
+      from { transform: translateY(95px); }
+      to   { transform: translateY(0); }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    /* 頭の上のカラが、ちょっとかたむく */
+    .cap {
+      transform-box: fill-box;
+      transform-origin: 20% 100%;
+      animation: capTilt 1s ease-out 1.6s both;
+    }
+    @keyframes capTilt {
+      from { transform: rotate(0deg) translateY(0); }
+      to   { transform: rotate(-14deg) translateY(-6px); }
+    }
+
+    /* まばたき */
+    .eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blink 4s ease-in-out 2.6s infinite;
+    }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95%           { transform: scaleY(0.1); }
+    }
+
+    /* 生まれる前に、卵がゆらゆら */
+    .shell {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: shake 0.8s ease-in-out both;
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-4deg); }
+      40% { transform: rotate(4deg); }
+      60% { transform: rotate(-3deg); }
+      80% { transform: rotate(2deg); }
+    }
+
+    /* 水面とうつりこみ */
+    .water {
+      position: absolute;
+      left: 0; right: 0;
+      top: 62%;
+      bottom: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.55), rgba(244,241,234,0));
+    }
+    .water svg {
+      position: absolute;
+      top: -18px; left: 0;
+      width: 100%; height: 36px;
+    }
+    .reflection {
+      position: absolute;
+      width: min(62vw, 420px);
+      aspect-ratio: 1.1 / 1;
+      left: 8%;
+      top: 66%;
+      border-radius: 45% 55% 48% 52% / 45% 50% 50% 55%;
+      background: radial-gradient(circle at 50% 40%, var(--yolk-soft), #fffaf0 70%);
+      opacity: 0.35;
+      filter: blur(14px);
+    }
+
+    /* ふわふわ浮かぶ泡 */
+    .bubble {
+      position: absolute;
+      bottom: 30%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(242, 182, 50, 0.7);
+      background: rgba(249, 220, 138, 0.25);
+      animation: rise linear infinite;
+    }
+    .b1 { width: 22px; height: 22px; left: 30%; animation-duration: 9s; }
+    .b2 { width: 12px; height: 12px; left: 46%; animation-duration: 7s; animation-delay: 2s; }
+    .b3 { width: 30px; height: 30px; left: 58%; animation-duration: 11s; animation-delay: 1s; }
+    .b4 { width: 9px;  height: 9px;  left: 22%; animation-duration: 8s; animation-delay: 4s; }
+    .b5 { width: 16px; height: 16px; left: 70%; animation-duration: 10s; animation-delay: 3s; }
+    @keyframes rise {
+      0%   { transform: translateY(0) translateX(0); opacity: 0; }
+      10%  { opacity: 1; }
+      50%  { transform: translateY(-30vh) translateX(10px); }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-60vh) translateX(-8px); opacity: 0; }
+    }
+
+    /* キャッチコピー */
+    .hero-copy {
+      position: absolute;
+      right: 8%;
+      top: 56%;
+      text-align: right;
+      z-index: 2;
+    }
+    .hero-copy h1 {
+      font-size: clamp(1.3rem, 3.6vw, 1.9rem);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+    }
+    .hero-copy p {
+      font-size: 0.85rem;
+      color: var(--gray);
+      letter-spacing: 0.2em;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--gray);
+    }
+
+    /* =========================================
+       セクション共通
+       ========================================= */
+    section.block { padding: 110px 0; }
+
+    .section-title {
+      text-align: center;
+      color: var(--yolk-deep);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      margin-bottom: 8px;
+    }
+    .section-sub {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin-bottom: 56px;
+    }
+
+    /* スクロールすると、ふわっと出てくる（対応ブラウザのみ） */
+    @supports (animation-timeline: view()) {
+      .fade {
+        animation: fadeUp linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+    }
+
+    /* =========================================
+       自己紹介
+       ========================================= */
+    .about-text {
+      max-width: 520px;
+      font-size: 1rem;
+      line-height: 2.4;
+    }
+    .about-text p + p { margin-top: 1.6em; }
+    .about-text .mark {
+      background: linear-gradient(transparent 62%, var(--yolk-soft) 62%);
+    }
+
+    /* =========================================
+       すきなこと（左に文字、右に小さな絵）
+       ========================================= */
+    .like-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 36px 0;
+    }
+    .like-row + .like-row { border-top: 1px dashed var(--line); }
+    .like-text h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .like-text p {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+    .art {
+      flex-shrink: 0;
+      width: 120px;
+      height: 110px;
+      position: relative;
+    }
+
+    /* 粘土：ころんと重なったかたまり */
+    .art-clay span {
+      position: absolute;
+      border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
+    }
+    .art-clay span:nth-child(1) { width: 80px; height: 56px; left: 18px; bottom: 6px; background: var(--yolk-deep); }
+    .art-clay span:nth-child(2) { width: 54px; height: 40px; left: 32px; bottom: 50px; background: var(--yolk); }
+    .art-clay span:nth-child(3) { width: 26px; height: 22px; left: 46px; bottom: 82px; background: var(--yolk-soft); }
+
+    /* 編み物：毛糸玉と編み棒 */
+    .art-knit span:nth-child(1) {
+      position: absolute;
+      width: 84px; height: 84px;
+      left: 18px; top: 14px;
+      border-radius: 50%;
       background:
-        radial-gradient(circle at 20% 30%, var(--green-soft) 0 80px, transparent 81px),
-        radial-gradient(circle at 85% 70%, #f1e3cf 0 110px, transparent 111px);
+        repeating-linear-gradient(35deg, transparent 0 7px, rgba(255,255,255,0.45) 7px 9px),
+        repeating-linear-gradient(-40deg, transparent 0 9px, rgba(0,0,0,0.08) 9px 10px),
+        var(--yolk);
     }
-    .hero .icon { font-size: 4rem; display: inline-block; animation: bounce 2.4s ease-in-out infinite; }
-    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-    .hero h1 { font-size: 2.4rem; letter-spacing: 0.15em; margin-top: 8px; }
-    .hero .role {
-      display: inline-block; margin-top: 8px; padding: 4px 18px;
-      background: var(--green); color: #fff; border-radius: 999px; font-size: 0.95rem;
+    .art-knit span:nth-child(2),
+    .art-knit span:nth-child(3) {
+      position: absolute;
+      width: 4px; height: 90px;
+      background: var(--ink);
+      border-radius: 2px;
+      top: -6px;
+      z-index: -1;
     }
-    .hero .catch { margin-top: 20px; font-size: 1.05rem; }
-    .about-box {
-      background: var(--card); border: 2px dashed var(--line);
-      border-radius: 20px; padding: 28px; text-align: center;
+    .art-knit { z-index: 0; }
+    .art-knit span:nth-child(2) { left: 70px; transform: rotate(28deg); }
+    .art-knit span:nth-child(3) { left: 84px; transform: rotate(36deg); }
+
+    /* お絵描き：パレットと絵の具 */
+    .art-paint span:nth-child(1) {
+      position: absolute;
+      width: 110px; height: 80px;
+      left: 4px; top: 16px;
+      border-radius: 50% 50% 45% 55% / 55% 50% 50% 45%;
+      background: #fffdf7;
+      border: 2px solid var(--line);
     }
-    .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-    .tag {
-      background: var(--card); border: 2px solid var(--green); color: var(--green);
-      padding: 8px 20px; border-radius: 999px; font-weight: bold;
+    .art-paint span:nth-child(n+2) {
+      position: absolute;
+      width: 18px; height: 18px;
+      border-radius: 50%;
     }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--card); border-radius: 18px; padding: 24px 16px;
-      text-align: center; box-shadow: 0 4px 0 var(--line); transition: transform 0.2s;
+    .art-paint span:nth-child(2) { left: 24px; top: 34px; background: var(--yolk); }
+    .art-paint span:nth-child(3) { left: 50px; top: 28px; background: var(--yolk-deep); }
+    .art-paint span:nth-child(4) { left: 76px; top: 38px; background: #9bb38a; }
+    .art-paint span:nth-child(5) { left: 36px; top: 62px; background: var(--ink); width: 12px; height: 12px; }
+
+    /* 手を動かすこと：くるくる線 */
+    .art-hand svg { width: 120px; height: 110px; }
+
+    /* =========================================
+       つくったもの・やってみたこと
+       ========================================= */
+    .works {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
     }
-    .card:hover { transform: translateY(-4px); }
-    .card .emoji { font-size: 2.4rem; }
-    .card h3 { font-size: 1.05rem; margin-top: 8px; color: var(--brown); }
-    .card p { font-size: 0.85rem; margin-top: 4px; }
+    .work {
+      background: rgba(255, 253, 247, 0.75);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 28px 24px;
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .work:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(47, 43, 40, 0.06);
+    }
+    .work .num {
+      font-size: 0.75rem;
+      color: var(--yolk-deep);
+      letter-spacing: 0.2em;
+    }
+    .work h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 4px 0 8px;
+    }
+    .work p {
+      font-size: 0.88rem;
+      color: var(--gray);
+    }
+    .work .dot {
+      position: absolute;
+      top: 24px; right: 24px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--yolk);
+    }
+
+    /* =========================================
+       れんらく
+       ========================================= */
     .contact { text-align: center; }
-    .button {
-      display: inline-block; margin-top: 12px; padding: 12px 32px;
-      background: var(--brown); color: #fff; text-decoration: none;
-      border-radius: 999px; font-weight: bold;
+    .contact p { font-size: 0.95rem; }
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+      color: var(--yolk-deep);
+      text-decoration: none;
+      letter-spacing: 0.25em;
+      font-size: 0.95rem;
     }
-    .button:hover { opacity: 0.85; }
-    .wish { margin-top: 32px; color: var(--green); }
-    footer { text-align: center; font-size: 0.8rem; padding: 24px 0 32px; color: var(--brown); }
-    @media (max-width: 600px) {
-      .hero h1 { font-size: 1.9rem; }
-      section { padding: 44px 0; }
-      .about-box { padding: 20px; }
+    .more-link svg { width: 40px; height: 16px; transition: transform 0.3s; }
+    .more-link:hover svg { transform: translateX(6px); }
+
+    .wish {
+      margin-top: 72px;
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+    .wish .chick {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--yolk);
+      margin: 0 8px;
+      vertical-align: middle;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      padding: 40px 0 48px;
+    }
+
+    /* =========================================
+       スマホ向けの調整
+       ========================================= */
+    @media (max-width: 640px) {
+      .site-header { padding: 14px 18px; }
+      .logo { font-size: 1.2rem; }
+      .nav { display: none; }
+      .egg { width: 66vw; left: 8%; top: 14%; }
+      .reflection { width: 66vw; left: 8%; }
+      .hero-copy { right: 7%; top: 60%; }
+      section.block { padding: 80px 0; }
+      .like-row { gap: 16px; }
+      .art { width: 96px; height: 96px; transform: scale(0.8); transform-origin: right center; }
+      .works { grid-template-columns: 1fr; }
+    }
+
+    /* 動きを減らす設定の人には、アニメーションを止める */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
-  <header class="hero">
-    <div class="container">
-      <div class="icon">🐣</div>
-      <h1>ぴよぴよ</h1>
-      <span class="role">ものづくり</span>
-      <p class="catch">何か作りたい人です。</p>
-    </div>
+
+  <!-- ヘッダー -->
+  <header class="site-header">
+    <a class="logo" href="#top">
+      ぴよぴよ
+      <svg viewBox="0 0 46 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 14 C 10 14, 14 4, 22 6 C 30 8, 26 17, 20 14 C 15 11, 30 3, 44 10"/>
+      </svg>
+    </a>
+    <nav class="nav">
+      <a href="#about">ABOUT</a>
+      <a href="#like">LIKE</a>
+      <a href="#works">WORKS</a>
+      <a href="#contact">CONTACT</a>
+    </nav>
   </header>
 
-  <section>
+  <!-- トップ -->
+  <div class="hero" id="top">
+    <div class="egg" aria-hidden="true">
+      <svg viewBox="0 0 300 330">
+        <!-- ひよこ（からだ・顔・頭のカラ） -->
+        <g class="chick-group">
+          <!-- 頭のちょろ毛 -->
+          <path d="M146 82 C 140 66, 150 60, 152 70 C 156 58, 166 64, 158 82" fill="#f2b632"/>
+          <!-- からだ -->
+          <circle cx="150" cy="150" r="70" fill="#f9d56e"/>
+          <!-- 小さな羽 -->
+          <ellipse cx="86" cy="168" rx="14" ry="22" fill="#f2c24d" transform="rotate(25 86 168)"/>
+          <ellipse cx="214" cy="168" rx="14" ry="22" fill="#f2c24d" transform="rotate(-25 214 168)"/>
+          <!-- ほっぺ -->
+          <ellipse cx="114" cy="158" rx="11" ry="7" fill="#f4a3a0" opacity="0.7"/>
+          <ellipse cx="186" cy="158" rx="11" ry="7" fill="#f4a3a0" opacity="0.7"/>
+          <!-- 目 -->
+          <g class="eye">
+            <ellipse cx="128" cy="140" rx="5.5" ry="7" fill="#2f2b28"/>
+            <circle cx="130" cy="137" r="1.8" fill="#fff"/>
+          </g>
+          <g class="eye">
+            <ellipse cx="172" cy="140" rx="5.5" ry="7" fill="#2f2b28"/>
+            <circle cx="174" cy="137" r="1.8" fill="#fff"/>
+          </g>
+          <!-- くちばし -->
+          <path d="M142 152 Q 150 147 158 152 Q 150 162 142 152 Z" fill="#e8962a"/>
+          <!-- 頭の上のカラ -->
+          <path class="cap" d="M92 100 L106 110 L120 96 L136 110 L150 95 L164 110 L180 96 L194 110 L208 100 C 206 62, 182 40, 150 40 C 118 40, 94 62, 92 100 Z"
+                fill="#fffaf0" stroke="#e2d6c2" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <!-- 卵の下のカラ -->
+        <path class="shell" d="M58 192 L78 176 L98 194 L120 174 L140 194 L160 174 L180 194 L202 174 L222 194 L242 178 C 250 262, 210 322, 150 322 C 90 322, 50 262, 58 192 Z"
+              fill="#fffaf0" stroke="#e2d6c2" stroke-width="2" stroke-linejoin="round"/>
+        <!-- カラのひび -->
+        <path d="M96 236 L108 246 L102 258" fill="none" stroke="#e2d6c2" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="water" aria-hidden="true">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none">
+        <path d="M0 20 C 200 0, 400 36, 600 18 C 800 0, 1000 34, 1200 14" fill="none" stroke="#dcd6cb" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="reflection" aria-hidden="true"></div>
+
+    <span class="bubble b1" aria-hidden="true"></span>
+    <span class="bubble b2" aria-hidden="true"></span>
+    <span class="bubble b3" aria-hidden="true"></span>
+    <span class="bubble b4" aria-hidden="true"></span>
+    <span class="bubble b5" aria-hidden="true"></span>
+
+    <div class="hero-copy">
+      <h1>何か作りたい人です。</h1>
+      <p>ものづくり　ぴよぴよ</p>
+    </div>
+
+    <div class="scroll-hint">SCROLL</div>
+  </div>
+
+  <!-- 自己紹介 -->
+  <section class="block" id="about">
     <div class="container">
-      <h2>自己紹介</h2>
-      <div class="about-box">
-        <p>こんにちは、ぴよぴよです。<br>
-        何かを作ることが好きで、いろいろ作ってみたいと思っています。<br>
-        どうぞよろしくね。</p>
+      <h2 class="section-title fade">ABOUT</h2>
+      <p class="section-sub fade">じこしょうかい</p>
+      <div class="about-text fade">
+        <p>こんにちは、ぴよぴよです。</p>
+        <p>何かを<span class="mark">作ること</span>が好きで、<br>
+        いろいろ作ってみたいと思っています。</p>
+        <p>どうぞ、よろしくね。</p>
       </div>
     </div>
   </section>
 
-  <section>
+  <!-- すきなこと -->
+  <section class="block" id="like">
     <div class="container">
-      <h2>すきなこと・とくいなこと</h2>
-      <div class="tags">
-        <span class="tag">🧱 粘土</span>
-        <span class="tag">🧶 編み物</span>
-        <span class="tag">🎨 お絵描き</span>
-        <span class="tag">✋ 手を動かすこと</span>
+      <h2 class="section-title fade">LIKE</h2>
+      <p class="section-sub fade">すきなこと・とくいなこと</p>
+
+      <div class="like-row fade">
+        <div class="like-text">
+          <h3>粘土</h3>
+          <p>【ここに、粘土で作るのが好きなものを入れる】</p>
+        </div>
+        <div class="art art-clay" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="like-row fade">
+        <div class="like-text">
+          <h3>編み物</h3>
+          <p>【ここに、編み物で作るのが好きなものを入れる】</p>
+        </div>
+        <div class="art art-knit" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="like-row fade">
+        <div class="like-text">
+          <h3>お絵描き</h3>
+          <p>【ここに、描くのが好きなものを入れる】</p>
+        </div>
+        <div class="art art-paint" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="like-row fade">
+        <div class="like-text">
+          <h3>手を動かすこと</h3>
+          <p>【ここに、手を動かすのが好きな理由などを入れる】</p>
+        </div>
+        <div class="art art-hand" aria-hidden="true">
+          <svg viewBox="0 0 120 110" fill="none" stroke-linecap="round">
+            <path d="M10 80 C 20 20, 50 20, 46 56 C 42 86, 22 70, 40 48 C 58 26, 90 30, 86 60 C 82 88, 60 80, 72 62 C 84 44, 108 52, 110 70" stroke="#f2b632" stroke-width="4"/>
+            <circle cx="10" cy="80" r="5" fill="#2f2b28"/>
+          </svg>
+        </div>
       </div>
     </div>
   </section>
 
-  <section>
+  <!-- つくったもの・やってみたこと -->
+  <section class="block" id="works">
     <div class="container">
-      <h2>つくったもの・やってみたこと</h2>
-      <div class="cards">
-        <div class="card"><div class="emoji">🧱</div><h3>粘土</h3><p>【ここに作ったものの説明を入れる】</p></div>
-        <div class="card"><div class="emoji">🧶</div><h3>編み物</h3><p>【ここに作ったものの説明を入れる】</p></div>
-        <div class="card"><div class="emoji">🎨</div><h3>お絵描き</h3><p>【ここに描いたものの説明を入れる】</p></div>
-        <div class="card"><div class="emoji">💻</div><h3>初めてのHP作り</h3><p>このHPを作って、公開しました。</p></div>
+      <h2 class="section-title fade">WORKS</h2>
+      <p class="section-sub fade">つくったもの・やってみたこと</p>
+      <div class="works">
+        <div class="work fade">
+          <span class="dot"></span>
+          <span class="num">01</span>
+          <h3>粘土</h3>
+          <p>【ここに作ったものの説明を入れる】</p>
+        </div>
+        <div class="work fade">
+          <span class="dot"></span>
+          <span class="num">02</span>
+          <h3>編み物</h3>
+          <p>【ここに作ったものの説明を入れる】</p>
+        </div>
+        <div class="work fade">
+          <span class="dot"></span>
+          <span class="num">03</span>
+          <h3>お絵描き</h3>
+          <p>【ここに描いたものの説明を入れる】</p>
+        </div>
+        <div class="work fade">
+          <span class="dot"></span>
+          <span class="num">04</span>
+          <h3>初めてのHP作り</h3>
+          <p>このHPを作って、公開しました。</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="contact">
+  <!-- れんらく -->
+  <section class="block contact" id="contact">
     <div class="container">
-      <h2>れんらく</h2>
-      <p>お気軽にどうぞ。</p>
-      <a class="button" href="mailto:sample@example.com">✉️ メールを送る</a>
-      <p class="wish">🌿 見てくれた人が、えがおになりますように 🌿</p>
+      <h2 class="section-title fade">CONTACT</h2>
+      <p class="section-sub fade">れんらく</p>
+      <p class="fade">お気軽にどうぞ。</p>
+      <a class="more-link fade" href="mailto:sample@example.com">
+        MAIL
+        <svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 10 C 10 2, 16 14, 24 8 C 28 5, 32 8, 38 8"/>
+        </svg>
+      </a>
+      <p class="wish fade"><span class="chick"></span>見てくれた人が、えがおになりますように<span class="chick"></span></p>
     </div>
   </section>
 
   <footer>© ぴよぴよ</footer>
+
 </body>
 </html>
