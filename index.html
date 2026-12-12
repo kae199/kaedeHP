@@ -1,1 +1,138 @@
-hello
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ぴよぴよ | ものづくり</title>
+  <style>
+    :root {
+      --bg: #f7f2e8;
+      --card: #fffdf8;
+      --green: #7a9a6b;
+      --green-soft: #e3ead9;
+      --brown: #8a6a4f;
+      --text: #4a3f35;
+      --line: #e6dccb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    section { padding: 56px 0; }
+    h2 {
+      font-size: 1.4rem; color: var(--brown); text-align: center;
+      margin-bottom: 28px; letter-spacing: 0.1em;
+    }
+    h2::after {
+      content: ""; display: block; width: 40px; height: 3px;
+      background: var(--green); border-radius: 3px; margin: 10px auto 0;
+    }
+    .hero {
+      text-align: center; padding: 80px 0 64px;
+      background:
+        radial-gradient(circle at 20% 30%, var(--green-soft) 0 80px, transparent 81px),
+        radial-gradient(circle at 85% 70%, #f1e3cf 0 110px, transparent 111px);
+    }
+    .hero .icon { font-size: 4rem; display: inline-block; animation: bounce 2.4s ease-in-out infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .hero h1 { font-size: 2.4rem; letter-spacing: 0.15em; margin-top: 8px; }
+    .hero .role {
+      display: inline-block; margin-top: 8px; padding: 4px 18px;
+      background: var(--green); color: #fff; border-radius: 999px; font-size: 0.95rem;
+    }
+    .hero .catch { margin-top: 20px; font-size: 1.05rem; }
+    .about-box {
+      background: var(--card); border: 2px dashed var(--line);
+      border-radius: 20px; padding: 28px; text-align: center;
+    }
+    .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .tag {
+      background: var(--card); border: 2px solid var(--green); color: var(--green);
+      padding: 8px 20px; border-radius: 999px; font-weight: bold;
+    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 24px 16px;
+      text-align: center; box-shadow: 0 4px 0 var(--line); transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card .emoji { font-size: 2.4rem; }
+    .card h3 { font-size: 1.05rem; margin-top: 8px; color: var(--brown); }
+    .card p { font-size: 0.85rem; margin-top: 4px; }
+    .contact { text-align: center; }
+    .button {
+      display: inline-block; margin-top: 12px; padding: 12px 32px;
+      background: var(--brown); color: #fff; text-decoration: none;
+      border-radius: 999px; font-weight: bold;
+    }
+    .button:hover { opacity: 0.85; }
+    .wish { margin-top: 32px; color: var(--green); }
+    footer { text-align: center; font-size: 0.8rem; padding: 24px 0 32px; color: var(--brown); }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.9rem; }
+      section { padding: 44px 0; }
+      .about-box { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="icon">🐣</div>
+      <h1>ぴよぴよ</h1>
+      <span class="role">ものづくり</span>
+      <p class="catch">何か作りたい人です。</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>自己紹介</h2>
+      <div class="about-box">
+        <p>こんにちは、ぴよぴよです。<br>
+        何かを作ることが好きで、いろいろ作ってみたいと思っています。<br>
+        どうぞよろしくね。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>すきなこと・とくいなこと</h2>
+      <div class="tags">
+        <span class="tag">🧱 粘土</span>
+        <span class="tag">🧶 編み物</span>
+        <span class="tag">🎨 お絵描き</span>
+        <span class="tag">✋ 手を動かすこと</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>つくったもの・やってみたこと</h2>
+      <div class="cards">
+        <div class="card"><div class="emoji">🧱</div><h3>粘土</h3><p>【ここに作ったものの説明を入れる】</p></div>
+        <div class="card"><div class="emoji">🧶</div><h3>編み物</h3><p>【ここに作ったものの説明を入れる】</p></div>
+        <div class="card"><div class="emoji">🎨</div><h3>お絵描き</h3><p>【ここに描いたものの説明を入れる】</p></div>
+        <div class="card"><div class="emoji">💻</div><h3>初めてのHP作り</h3><p>このHPを作って、公開しました。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="container">
+      <h2>れんらく</h2>
+      <p>お気軽にどうぞ。</p>
+      <a class="button" href="mailto:sample@example.com">✉️ メールを送る</a>
+      <p class="wish">🌿 見てくれた人が、えがおになりますように 🌿</p>
+    </div>
+  </section>
+
+  <footer>© ぴよぴよ</footer>
+</body>
+</html>
